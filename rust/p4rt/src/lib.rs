@@ -12,14 +12,13 @@
 /// `google.rpc` by relative path, so the nesting has to match the proto
 /// packages exactly, and letting prost emit that nesting is less brittle than
 /// reproducing it by hand.
-// Nothing in here is ours, and its exact text depends on the host's protoc:
-// prost renders the .proto comments into rustdoc, so which lints fire varies
-// with the protobuf compiler version. A developer on protoc 36 and CI on
-// Ubuntu's protoc 3.21 therefore disagree about the warnings in this module,
-// and `-D warnings` turns that disagreement into a red build that cannot be
-// reproduced or fixed locally. Generated code from an external compiler must
-// not gate CI, so the whole module is exempt rather than one lint at a time.
-#[allow(warnings)]
+// prost renders the .proto comments into rustdoc, and three of them trip this
+// lint. Narrow on purpose: an earlier `#[allow(warnings)]` here was reasoned
+// from a wrong diagnosis — CI's failure was the build script not finding
+// `google/protobuf/any.proto`, not a lint at all — and with protoc now vendored
+// (see build.rs) this set is the same on every host, so there is nothing left
+// for a broad allow to absorb.
+#[allow(clippy::doc_lazy_continuation)]
 pub mod proto {
     include!(concat!(env!("OUT_DIR"), "/p4rt_protos.rs"));
 }

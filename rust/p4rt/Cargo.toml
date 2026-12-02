@@ -16,7 +16,8 @@ tokio        = { workspace = true, features = ["sync"], optional = true }
 tokio-stream = { workspace = true, features = ["sync"], optional = true }
 
 [build-dependencies]
-tonic-prost-build = { workspace = true }
+tonic-prost-build   = { workspace = true }
+protoc-bin-vendored = { workspace = true }
 
 [features]
 # The gRPC client. On by default; turn it off for a build that only needs the

@@ -109,4 +109,6 @@ that reason; the generated crate is guarded by the drift test instead.
 - **Packaging.** `p4rt/build.rs` reads the protos from `../../P4R-Type/src/protobuf`
   on purpose, so a proto bump cannot land for Scala and miss Rust. `cargo
   package` would not include files outside the crate, so publishing to crates.io
-  needs them vendored or symlinked in first.
+  needs them vendored or symlinked in first. protoc itself is not a host
+  dependency — `protoc-bin-vendored` supplies the compiler and its well-known
+  types, so there is nothing to install and every host generates the same code.
