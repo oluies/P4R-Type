@@ -80,8 +80,18 @@ cargo test --workspace --all-features
   against asserting on error text. These assert that compilation fails *and*
   that the message still names the mistake.
 - `drift.rs` — the checked-in generated code must still be what the generator
-  produces, reading the p4info from the Scala test resources so the two
-  languages cannot drift apart from each other. The analogue of `TypegenDrift`.
+  produces, reading the p4info from the Scala test resources. The analogue of
+  `TypegenDrift`.
+- `cross_impl_drift.rs` — the two implementations must take the *same names*
+  from the same p4info. `drift.rs` cannot catch both generators staying
+  self-consistent while disagreeing with each other: a match kind handled on one
+  side only, or an `actionRefs` scope one side filters, leaves both halves
+  internally consistent and the two languages describing different dataplanes.
+  The p4info is the arbiter, and it compares names rather than code, because the
+  two encodings differ by design and comparing their text would only report that
+  Rust is not Scala. It also asserts that `counter_only` and
+  `legacy_actionprofile` remain Scala-only, so porting either fails the test
+  rather than quietly narrowing the cross-check.
 
 ## Regenerating
 

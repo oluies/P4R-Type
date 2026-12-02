@@ -30,3 +30,4 @@ client  = ["dep:tokio", "dep:tokio-stream"]
 p4rt-typegen  = { path = "../p4rt-typegen" }
 p4rt-fixtures = { path = "../p4rt-fixtures" }
 tokio         = { workspace = true, features = ["macros", "rt"] }
+serde_json    = { workspace = true }
