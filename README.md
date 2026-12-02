@@ -16,6 +16,10 @@ In Mill (0.12+/1.x — `mvn`/`mvnDeps`, renamed from `ivy`/`ivyDeps`):
 def mvnDeps = Seq(mvn"io.github.oluies::p4rt-scala:0.2.1")
 ```
 
+There is also a **Rust implementation** under [`rust/`](rust/README.md), which
+is not published to crates.io and is independent of everything below. See
+[Project layout](#project-layout).
+
 > **What a consumer needs.** TASTy is not forward compatible, so the compiler
 > that builds this library sets a floor for the ones that can read it. TASTy
 > versions track the Scala **minor** line, not the patch, so the floor is a
@@ -213,6 +217,31 @@ Examples that use the P4R-Type API with generated types; all of them require the
 P4R-Type VM to be running. This is a separate project that is **never published**,
 so the examples and their generated `config*` types stay out of the library jar
 ([UPGRADE.md](UPGRADE.md) §8.8).
+
+`$ROOT/rust/` is a separate Cargo workspace holding a **Rust implementation of
+the same idea**, added in #36. It is not published and not required to build or
+use the Scala library; the two share this repository so they cannot drift apart.
+
+  * `p4rt/`: the library — match kinds, `bit<W>` widths, the `Table` trait, and
+    a tonic gRPC client.
+  * `p4rt-typegen/`: p4info JSON to Rust source, the counterpart of `typegen/`.
+  * `p4rt-fixtures/`: generated output for the committed p4info fixtures,
+    checked in so a human reviews what the generator emits.
+
+The encoding is deliberately *not* a translation of the Scala one. Rust has
+neither match types nor dependent method types, and rustc rejects
+`&'static str` as a const generic parameter outright, so a type cannot be
+indexed by a table name the way `TableMatchFields[TN]` is. A trait with
+associated types takes its place. Two consequences are worth knowing before
+comparing them: the Rust side reads `bitwidth` and so rejects a value too wide
+for its field, which the Scala encoding cannot express at all (see
+[ARCHITECTURE.md](ARCHITECTURE.md), "The limits of the encoding"), and it has
+not been run against a live switch. [rust/README.md](rust/README.md) has the
+full mapping and the gap list.
+
+Both halves read the protos from `P4R-Type/src/protobuf/` and the p4info
+fixtures from `P4R-Type/src/test/resources/`, so a change to either cannot land
+for one language and silently miss the other.
 
 For inspecting the code, we recommend using [VS Code](https://code.visualstudio.com/)
 with the [Scala Metals](https://scalameta.org/metals/docs/editors/vscode) extension,
