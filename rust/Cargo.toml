@@ -1,0 +1,23 @@
+# The Rust half of P4R-Type. See rust/README.md for why the encoding differs
+# from the Scala side rather than translating it.
+[workspace]
+members = ["p4rt", "p4rt-typegen", "p4rt-fixtures"]
+resolver = "3"
+
+[workspace.package]
+version      = "0.1.0"
+edition      = "2024"
+license      = "Apache-2.0"
+repository   = "https://github.com/oluies/P4R-Type"
+rust-version = "1.85"
+
+[workspace.dependencies]
+prost             = "0.14.6"
+prost-types       = "0.14.6"
+tonic             = "0.14.9"
+tonic-prost       = "0.14.9"
+tonic-prost-build = "0.14.9"
+serde_json        = "1.0.154"
+heck              = "0.5.0"
+tokio             = { version = "1", default-features = false }
+tokio-stream      = "0.1"

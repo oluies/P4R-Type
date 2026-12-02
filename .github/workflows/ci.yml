@@ -63,6 +63,65 @@ jobs:
       # point directly — so `testFull` above covers it, with no log parsing and
       # no ANSI/stderr contamination to worry about.
 
+  rust:
+    name: Rust (${{ matrix.toolchain }})
+    runs-on: ubuntu-latest
+    strategy:
+      # Both report, as in the JDK matrix above: a break on stable and not beta
+      # (or the reverse) is the signal.
+      fail-fast: false
+      matrix:
+        # stable is what consumers build with; beta is the six-week warning that
+        # a release is about to break us. There is no pinned-MSRV axis because
+        # rust-version in Cargo.toml is the floor and cargo enforces it.
+        toolchain: ['stable', 'beta']
+
+    defaults:
+      run:
+        working-directory: rust
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Rust ${{ matrix.toolchain }}
+        run: |
+          rustup toolchain install ${{ matrix.toolchain }} --profile minimal \
+            --component rustfmt --component clippy
+          rustup default ${{ matrix.toolchain }}
+          rustc --version
+
+      # tonic-prost-build shells out to protoc; it does not vendor one. The
+      # protos themselves live in P4R-Type/src/protobuf and are shared with the
+      # Scala build, which is why a checkout of the whole repo is needed and why
+      # a proto bump cannot land for one language and miss the other.
+      - name: Install protoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends protobuf-compiler
+          protoc --version
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      # Scoped to the hand-written crates on purpose: p4rt-fixtures holds
+      # generated code, which the drift test guards instead. Running fmt over it
+      # would make the formatter and the generator fight.
+      - name: Check formatting
+        run: cargo fmt --check -p p4rt -p p4rt-typegen
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      # --all-features so the gRPC client is built, and separately without
+      # default features, because the types are meant to be usable by a code
+      # generator that never dials a switch.
+      - name: Test
+        run: cargo test --workspace --all-features
+
+      - name: Check without the client
+        run: cargo check -p p4rt --no-default-features
+
   # The p4info fixture the tests run against is committed so the suite stays fast
   # and container-free. This job is what keeps that commit honest: it recompiles
   # each .p4 under examples/src/main/p4/ that has a generated fixture (the PAIRS
