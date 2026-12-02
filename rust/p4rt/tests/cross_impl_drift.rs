@@ -57,31 +57,72 @@ fn names_from_p4info(p4info: &str) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
 
     let mut actions_by_id = std::collections::HashMap::new();
-    for a in v.get("actions").and_then(Value::as_array).into_iter().flatten() {
-        let id = a.pointer("/preamble/id").and_then(Value::as_u64).expect("action has an id");
+    for a in v
+        .get("actions")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let id = a
+            .pointer("/preamble/id")
+            .and_then(Value::as_u64)
+            .expect("action has an id");
         actions_by_id.insert(id, a);
     }
 
-    for t in v.get("tables").and_then(Value::as_array).into_iter().flatten() {
+    for t in v
+        .get("tables")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
         let table = t
             .pointer("/preamble/name")
             .and_then(Value::as_str)
             .expect("table has a name");
         names.insert(table.to_string());
 
-        for mf in t.get("matchFields").and_then(Value::as_array).into_iter().flatten() {
-            let f = mf.get("name").and_then(Value::as_str).expect("match field has a name");
+        for mf in t
+            .get("matchFields")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let f = mf
+                .get("name")
+                .and_then(Value::as_str)
+                .expect("match field has a name");
             names.insert(f.to_string());
         }
 
-        for ar in t.get("actionRefs").and_then(Value::as_array).into_iter().flatten() {
-            let id = ar.get("id").and_then(Value::as_u64).expect("actionRef has an id");
-            let a = actions_by_id.get(&id).expect("actionRef resolves to an action");
-            let action =
-                a.pointer("/preamble/name").and_then(Value::as_str).expect("action has a name");
+        for ar in t
+            .get("actionRefs")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let id = ar
+                .get("id")
+                .and_then(Value::as_u64)
+                .expect("actionRef has an id");
+            let a = actions_by_id
+                .get(&id)
+                .expect("actionRef resolves to an action");
+            let action = a
+                .pointer("/preamble/name")
+                .and_then(Value::as_str)
+                .expect("action has a name");
             names.insert(action.to_string());
-            for p in a.get("params").and_then(Value::as_array).into_iter().flatten() {
-                let pn = p.get("name").and_then(Value::as_str).expect("param has a name");
+            for p in a
+                .get("params")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                let pn = p
+                    .get("name")
+                    .and_then(Value::as_str)
+                    .expect("param has a name");
                 names.insert(pn.to_string());
             }
         }
@@ -193,5 +234,9 @@ fn the_scala_only_fixtures_are_a_recorded_gap() {
             "{name} now appears in PAIRS — good, but update this test's gap list"
         );
     }
-    assert_eq!(covered.len(), 2, "PAIRS changed; revisit the gap list above");
+    assert_eq!(
+        covered.len(),
+        2,
+        "PAIRS changed; revisit the gap list above"
+    );
 }
