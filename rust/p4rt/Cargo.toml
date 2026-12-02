@@ -1,0 +1,32 @@
+[package]
+name        = "p4rt"
+description = "Typed P4Runtime control-plane API: a p4info becomes Rust types"
+version.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+rust-version.workspace = true
+
+[dependencies]
+prost       = { workspace = true }
+prost-types = { workspace = true }
+tonic       = { workspace = true }
+tonic-prost = { workspace = true }
+tokio        = { workspace = true, features = ["sync"], optional = true }
+tokio-stream = { workspace = true, features = ["sync"], optional = true }
+
+[build-dependencies]
+tonic-prost-build   = { workspace = true }
+protoc-bin-vendored = { workspace = true }
+
+[features]
+# The gRPC client. On by default; turn it off for a build that only needs the
+# types and the proto codecs (a code generator, or a test that never dials a
+# switch), which drops tokio and tonic's transport.
+default = ["client"]
+client  = ["dep:tokio", "dep:tokio-stream"]
+
+[dev-dependencies]
+p4rt-typegen  = { path = "../p4rt-typegen" }
+p4rt-fixtures = { path = "../p4rt-fixtures" }
+tokio         = { workspace = true, features = ["macros", "rt"] }
