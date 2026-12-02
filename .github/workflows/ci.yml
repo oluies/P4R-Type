@@ -63,6 +63,78 @@ jobs:
       # point directly — so `testFull` above covers it, with no log parsing and
       # no ANSI/stderr contamination to worry about.
 
+  rust:
+    name: Rust (${{ matrix.toolchain }})
+    runs-on: ubuntu-latest
+    strategy:
+      # Both report, as in the JDK matrix above: a break on stable and not beta
+      # (or the reverse) is the signal.
+      fail-fast: false
+      matrix:
+        # stable is what consumers build with; beta is the six-week warning that
+        # a release is about to break us. There is no pinned-MSRV axis because
+        # rust-version in Cargo.toml is the floor and cargo enforces it.
+        toolchain: ['stable', 'beta']
+
+    defaults:
+      run:
+        working-directory: rust
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Rust ${{ matrix.toolchain }}
+        run: |
+          rustup toolchain install ${{ matrix.toolchain }} --profile minimal \
+            --component rustfmt --component clippy
+          rustup default ${{ matrix.toolchain }}
+          rustc --version
+
+      # No protoc step: p4rt/build.rs uses protoc-bin-vendored, so the compiler
+      # and its well-known types come from the build itself. Installing Ubuntu's
+      # protobuf-compiler here is what broke the first two runs — that protoc
+      # could not resolve google/protobuf/any.proto when invoked with explicit
+      # -I flags, so every import needing Any failed. The protos themselves
+      # still live in P4R-Type/src/protobuf and are shared with the Scala build,
+      # which is why the whole repo is checked out.
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      # Scoped to the hand-written crates on purpose: p4rt-fixtures holds
+      # generated code, which the drift test guards instead. Running fmt over it
+      # would make the formatter and the generator fight.
+      - name: Check formatting
+        run: cargo fmt --check -p p4rt -p p4rt-typegen
+
+      # Output is teed into the job summary because GitHub's log storage can
+      # refuse downloads ("Egress is over the account limit"), and a lint
+      # failure that cannot be read is a lint failure that cannot be fixed.
+      - name: Clippy
+        run: |
+          set -o pipefail
+          cargo clippy --workspace --all-targets --all-features -- -D warnings \
+            2>&1 | tee /tmp/clippy.log || {
+              {
+                echo "### Clippy failed on ${{ matrix.toolchain }}"
+                echo ''
+                echo '```'
+                tail -c 60000 /tmp/clippy.log
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            }
+
+      # --all-features so the gRPC client is built, and separately without
+      # default features, because the types are meant to be usable by a code
+      # generator that never dials a switch.
+      - name: Test
+        run: cargo test --workspace --all-features
+
+      - name: Check without the client
+        run: cargo check -p p4rt --no-default-features
+
   # The p4info fixture the tests run against is committed so the suite stays fast
   # and container-free. This job is what keeps that commit honest: it recompiles
   # each .p4 under examples/src/main/p4/ that has a generated fixture (the PAIRS

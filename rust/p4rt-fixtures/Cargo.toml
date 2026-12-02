@@ -1,0 +1,18 @@
+# Generated types for the committed p4info fixtures, checked in and compiled.
+#
+# A crate rather than files included by the tests, for two reasons: the
+# compile-fail cases need to `use` them from a throwaway crate where a relative
+# `include!` path would not resolve, and checking the generated code in means a
+# human reviews what typegen emits when a p4info or the generator changes.
+#
+# Not published: `publish = false`. Consumers generate their own.
+[package]
+name       = "p4rt-fixtures"
+publish    = false
+version.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+rust-version.workspace = true
+
+[dependencies]
+p4rt = { path = "../p4rt" }
