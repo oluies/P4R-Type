@@ -110,8 +110,23 @@ jobs:
       - name: Check formatting
         run: cargo fmt --check -p p4rt -p p4rt-typegen
 
+      # Output is teed into the job summary because GitHub's log storage can
+      # refuse downloads ("Egress is over the account limit"), and a lint
+      # failure that cannot be read is a lint failure that cannot be fixed.
       - name: Clippy
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+        run: |
+          set -o pipefail
+          cargo clippy --workspace --all-targets --all-features -- -D warnings \
+            2>&1 | tee /tmp/clippy.log || {
+              {
+                echo "### Clippy failed on ${{ matrix.toolchain }}"
+                echo ''
+                echo '```'
+                tail -c 60000 /tmp/clippy.log
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            }
 
       # --all-features so the gRPC client is built, and separately without
       # default features, because the types are meant to be usable by a code
