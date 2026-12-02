@@ -1,0 +1,12 @@
+[package]
+name        = "p4rt-typegen"
+description = "Generates Rust types from a P4Runtime p4info"
+version.workspace      = true
+edition.workspace      = true
+license.workspace      = true
+repository.workspace   = true
+rust-version.workspace = true
+
+[dependencies]
+serde_json = { workspace = true }
+heck       = { workspace = true }
