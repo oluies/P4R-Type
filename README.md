@@ -4,16 +4,16 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.oluies/p4rt-scala_3?label=maven%20central)](https://central.sonatype.com/artifact/io.github.oluies/p4rt-scala_3)
 
 **Published to Maven Central** — consumers resolve it with no authentication.
-Latest version is on the badge above; `0.2.1` is current. In sbt:
+Latest version is on the badge above; `0.2.2` is current. In sbt:
 
 ```scala
-libraryDependencies += "io.github.oluies" %% "p4rt-scala" % "0.2.1"
+libraryDependencies += "io.github.oluies" %% "p4rt-scala" % "0.2.2"
 ```
 
 In Mill (0.12+/1.x — `mvn`/`mvnDeps`, renamed from `ivy`/`ivyDeps`):
 
 ```scala
-def mvnDeps = Seq(mvn"io.github.oluies::p4rt-scala:0.2.1")
+def mvnDeps = Seq(mvn"io.github.oluies::p4rt-scala:0.2.2")
 ```
 
 There is also a **Rust implementation** under [`rust/`](rust/README.md), which
@@ -23,12 +23,12 @@ is not published to crates.io and is independent of everything below. See
 > **What a consumer needs.** TASTy is not forward compatible, so the compiler
 > that builds this library sets a floor for the ones that can read it. TASTy
 > versions track the Scala **minor** line, not the patch, so the floor is a
-> minor: `0.2.1` and `0.2.0` are built with Scala 3.9.0 and need **3.9.x or
-> newer**, while `0.1.0` was built with 3.8.4 and reads on **3.8.x or newer** —
-> including 3.8.0, which the patch digit would wrongly seem to exclude. That
-> floor moving is why 0.1.0 → 0.2.0 was a minor bump and 0.2.0 → 0.2.1 only a
-> patch; this library tracks Scala Next rather than the 3.3 LTS, so it moves
-> again with each bump.
+> minor: `0.2.2`, `0.2.1` and `0.2.0` are built with Scala 3.9.0 and need
+> **3.9.x or newer**, while `0.1.0` was built with 3.8.4 and reads on **3.8.x or
+> newer** — including 3.8.0, which the patch digit would wrongly seem to
+> exclude. That floor moving is why 0.1.0 → 0.2.0 was a minor bump while
+> 0.2.0 → 0.2.1 → 0.2.2 were patches; this library tracks Scala Next rather than
+> the 3.3 LTS, so it moves again with each bump.
 >
 > The **JDK** floor is lower and does not move with it: **JDK 17 or newer**.
 > The JDK a release is *cut* on (25, per `release.yml`) is not the JDK a
@@ -40,7 +40,7 @@ is not published to crates.io and is independent of everything below. See
 
 > **This is a fork.** It has been upgraded from the original OOPSLA artifact
 > (Scala 3.1.3 / sbt 1.7.1, which no longer builds on current JDKs) to
-> **Scala 3.9.0 / sbt 2.0.10 / JDK 25 (LTS baseline) or 26 — CI builds both**,
+> **Scala 3.9.0 / sbt 2.1.1 / JDK 25 (LTS baseline) or 26 — CI builds both**,
 > to serve as the control-plane binding
 > library for QuackMPP.
 >

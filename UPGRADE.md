@@ -8,6 +8,12 @@ Verified cold (action cache cleared) on **sbt 2.0.10 / Scala 3.9.0**; CI builds
 both **JDK 25 and 26**. `compile` and `testFull` green, 25/25 tests passing
 (2 bmv2 suites ignored without a live switch).
 
+The toolchain has since moved to **sbt 2.1.1** with **sbt-pgp 2.4.0**, through
+Scala Steward's gated PRs; `main` is green on both JDKs and the release path is
+dry-run verified on that combination. The cold run above is left as the dated
+measurement it was rather than restated at every bump — the reasoning §1 gives
+for freezing its table applies to a verification claim too.
+
 ---
 
 ## 1. Baseline (as inherited)
@@ -405,14 +411,14 @@ Rationale:
 
 > **Superseded, and this is the good outcome.** This whole section worked out how
 > QuackMPP would resolve a `publishLocal` snapshot from `~/.ivy2/local`. That is no
-> longer necessary: `0.2.1` is on Maven Central (see [PUBLISHING.md](PUBLISHING.md)),
+> longer necessary: `0.2.2` is on Maven Central (see [PUBLISHING.md](PUBLISHING.md)),
 > which coursier queries by default with no authentication and no local publish step
 > — so the consumer just adds the `mvnDeps` line at the end of this section. It also
 > removes what the local path forced on the consumer: a `.p4rt-version` marker file,
 > a build-from-source job, its cache and pin guard. The walkthrough below is kept
 > because the jar-contents audit and the resolver reasoning still apply, and
 > `publishLocal` is still how you test an unreleased snapshot — but it now writes
-> `0.2.2-SNAPSHOT`, not the `0.1.0-SNAPSHOT` recorded below.
+> `0.2.3-SNAPSHOT`, not the `0.1.0-SNAPSHOT` recorded below.
 
 `publishLocal` from `P4R-Type/`:
 
@@ -421,7 +427,7 @@ cd P4R-Type && sbt -batch publishLocal
 ```
 
 Verified at the time — this publishes to `~/.ivy2/local` (the fallback is now
-`0.2.2-SNAPSHOT`, so the coordinate reads `…;0.2.2-SNAPSHOT` today):
+`0.2.3-SNAPSHOT`, so the coordinate reads `…;0.2.3-SNAPSHOT` today):
 
 ```
 io.github.oluies#p4rt-scala_3;0.1.0-SNAPSHOT
@@ -456,7 +462,7 @@ Mill 1.x (current release 1.1.7) renamed `ivyDeps`/`ivy"..."` to `mvnDeps`/`mvn"
 so QuackMPP depends on it via:
 
 ```scala
-def mvnDeps = Seq(mvn"io.github.oluies::p4rt-scala:0.2.1")
+def mvnDeps = Seq(mvn"io.github.oluies::p4rt-scala:0.2.2")
 ```
 
 On the resolver question: Mill resolves through coursier, and coursier's documented
