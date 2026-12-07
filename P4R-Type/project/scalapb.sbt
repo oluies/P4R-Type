@@ -1,4 +1,4 @@
-addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0-RC2")
+addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0-RC3")
 
 // ScalaPB 1.0.0-alpha.x is the only line whose codegen chain (protoc-gen_3 /
 // protoc-cache-coursier_3 -> protoc-bridge_3 0.9.10) matches sbt-protoc's sbt2
