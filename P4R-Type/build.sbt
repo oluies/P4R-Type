@@ -47,13 +47,13 @@ lazy val root = project
     // it changes nothing about compile/test/CI.
     description  := "A verified, type-safe P4Runtime control-plane API for Scala 3: " +
       "types generated from a p4info make a renamed or removed P4 match field a compile error.",
-    homepage     := Some(url("https://github.com/oluies/P4R-Type")),
-    licenses     := List("MIT" -> url("https://opensource.org/licenses/MIT")),
+    homepage     := Some(uri("https://github.com/oluies/P4R-Type")),
+    licenses     := List("MIT" -> uri("https://opensource.org/licenses/MIT")),
     developers   := List(
-      Developer("oluies", "Örjan Lundberg", "orjan@lundberg.me", url("https://github.com/oluies"))
+      Developer("oluies", "Örjan Lundberg", "orjan@lundberg.me", uri("https://github.com/oluies"))
     ),
     scmInfo := Some(ScmInfo(
-      url("https://github.com/oluies/P4R-Type"),
+      uri("https://github.com/oluies/P4R-Type"),
       "scm:git:https://github.com/oluies/P4R-Type.git"
     )),
     // Lets consumers' resolvers reason about binary compatibility across 0.x.
