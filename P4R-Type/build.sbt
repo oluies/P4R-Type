@@ -1,6 +1,6 @@
 val scala3Version = "3.9.0"
 
-val grpcVersion   = "1.85.1"
+val grpcVersion   = "1.86.0"
 val protobufVersion = "4.36.2"   // must match what scalapb-runtime pulls
 val munitVersion  = "1.3.6"
 
