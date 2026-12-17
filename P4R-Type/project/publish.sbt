@@ -4,7 +4,7 @@
 // only land together with the sbt 2.1.1 bump.
 //
 // The usual companion, sbt-sonatype, is deliberately absent: it is deprecated
-// and has no sbt 2 build, and sbt 2.1.1 does not ship the native
+// and has no sbt 2 build, and sbt 2.1.2 does not ship the native
 // `sonaUpload`/`localStaging` commands its replacement recipe uses. The upload
 // step is therefore out-of-band — see PUBLISHING.md.
 addSbtPlugin("com.github.sbt" % "sbt-pgp" % "2.4.0")
