@@ -5,9 +5,9 @@ with no authentication:
 
 ```scala
 // Mill 0.12+/1.x
-mvn"io.github.oluies::p4rt-scala:0.2.2"
+mvn"io.github.oluies::p4rt-scala:0.2.3"
 // Mill 0.11 and earlier
-ivy"io.github.oluies::p4rt-scala:0.2.2"
+ivy"io.github.oluies::p4rt-scala:0.2.3"
 ```
 
 Releases are cut by **CI, on a tag** — `.github/workflows/release.yml`. Nothing
@@ -18,15 +18,27 @@ disagree with the tag because it *is* the tag (`v0.1.0` → `RELEASE_VERSION=0.1
 consumed by `version` in `build.sbt`). Between releases `main` stays on the next
 `-SNAPSHOT`; no release ever edits a tracked file.
 
-**Released:** `0.2.2`, on 2026-12-02, from tag `v0.2.2`. Before that, `0.2.1` on
-2026-10-17, `0.2.0` on 2026-10-01 and `0.1.0` on 2026-07-22.
+**Released:** `0.2.3` on 2026-12-17 from tag `v0.2.3`, `0.2.2` on 2026-12-02,
+`0.2.1` on 2026-10-17, `0.2.0` on 2026-10-01, `0.1.0` on 2026-07-22.
 
-Verified from a consumer's position after each release, which is the only check
-that covers the Portal's own publishing step: for `0.2.2`, all eight files serve,
-`maven-metadata.xml` lists it as both `<latest>` and `<release>`, the published
-`.jar.md5` matches the downloaded jar, and the POM declares `grpc-netty` 1.85.1
-and `scala3-library_3` 3.9.0 — so the dependency bump the release was cut for
-did reach consumers, and the Scala floor did not move.
+Every release is checked from a consumer's position once it is public, which is
+the only check that covers the Portal's own publishing step — a workflow that
+reports success has uploaded a bundle, not published an artifact. Four things,
+and they are deliberately about what a resolver sees rather than what the build
+intended:
+
+* all eight files serve (`.pom`, `.jar`, `-sources.jar`, `-javadoc.jar`, and an
+  `.asc` beside each);
+* `maven-metadata.xml` lists the new version as both `<latest>` and `<release>`;
+* the published `.jar.md5` matches the md5 of the downloaded jar;
+* the POM declares the dependency versions the release was cut for, and the
+  `scala3-library_3` version that sets the consumer's floor.
+
+The last one is the point of the exercise: it is what confirms the bump actually
+reached consumers, and whether the release was a patch or a minor.
+
+The figures are not recorded here per release, because a number copied into prose
+goes stale the moment the next one ships — run the check instead.
 
 ## Why the setup is non-standard
 
@@ -38,7 +50,7 @@ build**, and the reasons are worth recording so nobody re-discovers them:
   publishes only `_2.12_1.0` (sbt 1), not `_sbt2_3`.
 * `sbt-ci-release` likewise has no sbt 2 build.
 * The sbt 2.x Central recipe uses native `sonaUpload` / `localStaging` commands,
-  but those are **not in sbt 2.1.1** either. Re-checked on 2.1.1, now that the
+  but those are **not in sbt 2.1.2** either. Re-checked on each bump, now that the
   2.1 line is stable rather than at milestone: `help sonaUpload` and
   `help localStaging` both report "No matches". So this is not a wait-for-stable
   problem that 2.1 solved; the commands are simply not there yet.
@@ -112,12 +124,12 @@ upload.
 ### 2. Tag
 
 Set the version once so no command names a number that has already shipped
-(`0.1.0`, `0.2.0`, `0.2.1` and `0.2.2` are released and immutable — the next
-patch is `0.2.3`, and a change that moves the consumer Scala floor again is a
+(`0.1.0`, `0.2.0`, `0.2.1`, `0.2.2` and `0.2.3` are released and immutable — the
+next patch is `0.2.4`, and a change that moves the consumer Scala floor again is a
 minor, `0.3.0`):
 
 ```bash
-VERSION=0.2.3
+VERSION=0.2.4
 git tag "v$VERSION" && git push origin "v$VERSION"
 ```
 
@@ -145,7 +157,7 @@ Three kinds of literal version to move after a release; all are easy to leave
 behind, and a consumer reads the second kind:
 
 1. **The snapshot fallback** in `build.sbt` — move it to the next `-SNAPSHOT`
-   (`0.2.3-SNAPSHOT` now that `0.2.2` is out) so local and CI builds stop
+   (`0.2.4-SNAPSHOT` now that `0.2.3` is out) so local and CI builds stop
    claiming a number that is already published and immutable. The released
    version comes from the tag regardless, so this only affects non-release
    builds — but a snapshot sharing a number with a released artifact is exactly
@@ -230,7 +242,7 @@ guardrails the workflow gives you for free have to be written out by hand here.
 
 ```bash
 cd P4R-Type
-VERSION=0.2.3
+VERSION=0.2.4
 
 # sbt 2's server outlives the shell that started it and keeps the environment it
 # was born with, so a server already running in this project would stage the old
