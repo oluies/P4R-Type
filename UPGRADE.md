@@ -140,6 +140,10 @@ override is deleted and the build now resolves with **zero conflict warnings**.
 
 ### What pre-release surface remains
 
+> **Update: none.** `sbt-protoc` 1.1.0 and ScalaPB 1.0.0 are final and the build uses
+> both, so the Scala Steward pins are gone. The rest of this section is the state at the
+> time of the upgrade.
+
 Two artifacts, both forced purely by sbt 2 needing `_3` build-side jars:
 
 | artifact | version | why |
