@@ -1,4 +1,4 @@
-addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0-RC3")
+addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0")
 
 // These two move TOGETHER or not at all, and sbt will not let you forget it:
 // both sides of the codegen chain resolve protoc-bridge_3, and early-semver
@@ -18,7 +18,7 @@ addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0-RC3")
 //   sbt-protoc 1.1.0-RC3            -> protoc-bridge_3 0.10.0
 //   compilerplugin 1.0.0-alpha.8    -> protoc-gen_3 0.10.0 -> protoc-bridge_3 0.10.0
 //
-// ScalaPB 1.0.0-alpha.x remains the only line whose codegen chain matches
-// sbt-protoc's sbt2 build; ScalaPB 0.11.x pulls protoc-bridge_2.13 and fails to
-// load under sbt 2. The bridge version in that sentence is now 0.10.0.
-libraryDependencies += "com.thesamet.scalapb" %% "compilerplugin" % "1.0.0-alpha.8"
+// Both have since gone final and still agree: sbt-protoc 1.1.0 and compilerplugin
+// 1.0.0 (through protoc-gen_3 0.10.0) each ask for protoc-bridge_3 0.10.0.
+// ScalaPB 0.11.x pulls protoc-bridge_2.13 and fails to load under sbt 2.
+libraryDependencies += "com.thesamet.scalapb" %% "compilerplugin" % "1.0.0"

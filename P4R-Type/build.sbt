@@ -1,8 +1,8 @@
 val scala3Version = "3.9.0"
 
 val grpcVersion   = "1.86.0"
-val protobufVersion = "4.37.1"   // must match what scalapb-runtime pulls
-val munitVersion  = "1.3.6"
+val protobufVersion = "4.37.0"   // must match what scalapb-runtime pulls
+val munitVersion  = "1.3.7"
 
 // --- Release signing, driven entirely by environment ------------------------
 // Set only in the release workflow (from repo secrets). Unset everywhere else,
@@ -127,7 +127,7 @@ lazy val root = project
       // knob; nothing imports it.
       //
       // Safe against the protobuf pin: both want protobuf-java 3.25.9, far
-      // below this build's 4.36.2, so 4.36.2 still wins the eviction.
+      // below this build's 4.37.0, so 4.37.0 still wins the eviction.
       "io.grpc"               % "grpc-protobuf"        % grpcVersion,
       "io.grpc"               % "grpc-stub"            % grpcVersion,
       "org.scalameta"        %% "munit"                % munitVersion % Test
