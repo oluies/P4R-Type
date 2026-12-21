@@ -1,4 +1,4 @@
-addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0-RC3")
+addSbtPlugin("com.thesamet" % "sbt-protoc" % "1.1.0")
 
 // These two move TOGETHER or not at all, and sbt will not let you forget it:
 // both sides of the codegen chain resolve protoc-bridge_3, and early-semver
