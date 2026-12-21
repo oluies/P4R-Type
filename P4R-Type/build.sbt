@@ -1,7 +1,7 @@
 val scala3Version = "3.9.0"
 
 val grpcVersion   = "1.86.0"
-val protobufVersion = "4.36.2"   // must match what scalapb-runtime pulls
+val protobufVersion = "4.37.1"   // must match what scalapb-runtime pulls
 val munitVersion  = "1.3.6"
 
 // --- Release signing, driven entirely by environment ------------------------
